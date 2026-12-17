@@ -1,1 +1,4 @@
 
+*.o
+mfind
+mini_find.c

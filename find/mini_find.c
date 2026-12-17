@@ -21,7 +21,7 @@ find => Used to find a specific file or directory in CLI (Linux)
 */
 int pair_cnt = 0,nof=0;
 struct PAIR{
-    char exp[20];
+    char exp[50];
     char flag[50];
 };
 
@@ -67,6 +67,11 @@ struct PAIR pair[10];
             strcpy(pair[pair_cnt].flag,argv[i+1]);
             pair_cnt++;
             i+=2;
+            //buffer overflow condition
+            if(pair_cnt == 49){
+                printf("Too many arguments : - Error");
+                return 0;
+            }
         }else{
             i++;
         }
@@ -85,7 +90,7 @@ int wildcard;
         if(strcmp("-name",pair[i].exp) == 0){
             wildcard=0;
             frnt=false,bck=false;
-            
+            int firstwildcard=-1,secondwildcard=-1;
             for(int z=0;z<strlen(pair[i].flag);z++){
                 if(pair[i].flag[z] == '*'){
                     wildcard=wildcard+1;
@@ -103,7 +108,18 @@ int wildcard;
 
             nameExpression(file_name,pair[i].flag,dest,wildcard,frnt,bck);
         }
+
+
+        // condition for -iname expression
+
+        
+
+
     }
+
+
+
+
 
 
     //Output of my result;
@@ -126,6 +142,7 @@ int wildcard;
 //FUNC ==>> -name expression;
 
 void nameExpression(char file_name[1001][256],char flag[50],char dest[20],int wildcard,bool frnt,bool bck){
+
     DIR* dir=opendir(dest);
 
     if(dir == NULL){
@@ -150,6 +167,18 @@ void nameExpression(char file_name[1001][256],char flag[50],char dest[20],int wi
                     nof++;
                 }
             }
+            file_read=readdir(dir);
+        }
+
+    }
+    else if(wildcard == 1 && (frnt) && (bck)){
+
+        // If the flag conatin only the wildcard only like "*";
+
+        struct dirent *file_read=readdir(dir);
+
+        while(file_read != NULL){
+            strcpy(file_name[nof++],file_read->d_name);
             file_read=readdir(dir);
         }
 

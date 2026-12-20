@@ -16,7 +16,7 @@
 #define PAIRS 50
 #define MAX_FILES 1001
 #define DEST_SIZE 50
-#define CAP 100
+#define CAP 1000
 
 extern int pair_cnt,nof;
 extern bool stop_search;
@@ -30,7 +30,7 @@ struct FOLDER{
     char **file_name;
     size_t capasity;
     size_t count;
-}
+};
 
 //function declaration :
 

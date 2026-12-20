@@ -3,3 +3,5 @@
 mfind
 mini_find.c
 find/mfindd
+*.txt
+

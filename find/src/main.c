@@ -1,5 +1,6 @@
 
 #include "mini_find.h"
+
 int pair_cnt = 0,nof=0;
 
 int main(int argc, char *argv[]){
@@ -15,20 +16,44 @@ if(argc <= 1){
     return 1;
 }
 
+/*
+struct definition for FOLDER as to store the resultion file name
+dynamically using malloc and reallloc;
+*/
+struct FOLDER file= {
+    .file_name=malloc(CAP * sizeof(char *)),
+    .capasity=CAP,
+    .count=0
+};
+
+if(file.file_name == NULL){
+    perror("malloc");
+    return -1;
+}
 
 
 /*
 Collecting the expression and flag , store it in pair [array of struct];
 */
-char dest[20]="";
+char *dest=malloc( DEST_SIZE * sizeof(char));
+if(dest == NULL){
+    perror("malloc");
+    return 1;
+}
+
 bool flag_dest=false;
 struct PAIR pair[10];
 
     for(int i=1;i<argc;){
         //storing the destinated directory in "dest"
         if(argv[i][0] != '-' && flag_dest == false){
-            strcpy(dest,argv[i]);
-            flag_dest=true;
+            if(strlen(argv[i]) < DEST_SIZE){
+                strcpy(dest,argv[i]);
+                flag_dest=true;
+            }else{
+                printf(" --- Error : Segmentation fault May be occur --- ");
+                return 1;
+            }
         }
         if(argv[i][0] == '-'){
             if(i+1 >= argc){
@@ -42,16 +67,15 @@ struct PAIR pair[10];
             //buffer overflow condition
             if(pair_cnt == 49){
                 printf("Too many arguments : - Error");
-                return 0;
+                return 1;
             }
         }else{
             i++;
         }
     }
-    
+
 //Iterate through the PAIR and calling the respective func and store the files data;
 
-char file_name[1001][256];
 bool frnt,bck;
 int wildcard;
 
@@ -78,7 +102,7 @@ int wildcard;
                 return 1;
             }
 
-            nameExpression(file_name,pair[i].flag,dest,wildcard,frnt,bck);
+            nameExpression(&file,pair[i].flag,dest,wildcard,frnt,bck);
         }
 
 
@@ -96,11 +120,12 @@ int wildcard;
 
     //Output of my result;
 
-    printf("File name\n");
+    print_result(&file);
 
-    for(int i=0;i<nof;i++){
-        printf("%s\n",file_name[i]);
-    }
+
+    // Unallocating the Dynamic alllocation:
+    free(dest); //char *dest;
+
     return 0;
 
 }

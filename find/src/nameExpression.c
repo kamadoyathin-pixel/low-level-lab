@@ -1,6 +1,10 @@
 #include "mini_find.h"
 
-void nameExpression(char file_name[1001][256],char flag[50],char dest[20],int wildcard,bool frnt,bool bck){
+
+bool stop_search=false;
+
+
+void nameExpression(struct FOLDER *file,char flag[50],char *dest,int wildcard,bool frnt,bool bck){
 
     DIR* dir=opendir(dest);
 
@@ -9,28 +13,70 @@ void nameExpression(char file_name[1001][256],char flag[50],char dest[20],int wi
         return ;
     }
 
+
+    //initialized the stat structure;
+
+    struct stat info;
     
     if(wildcard == 0 && (!frnt) && (!bck)){
-        // If the flag doesnot contain the '*' wildcard;
+        
+        //check whether capasity is less than the no of files addes to the file.file_name ;
 
-        struct dirent *file_read=readdir(dir);
+        if(size_check(file)){
+            // If the flag doesnot contain the '*' wildcard;
 
-        while(file_read != NULL){
-            if(strcmp(file_read->d_name,".") == 0 || strcmp(file_read->d_name,"..")==0){
-                file_read=readdir(dir);
-                continue;
-            }
-            if(strcmp(flag,file_read->d_name) == 0){
-               
-                if(nof >= 1001){
-                    printf("File Limit exceeds");
-                    break;
-                }else{
-                    strcpy(file_name[nof],file_read->d_name);
-                    nof++;
+            struct dirent *file_read=readdir(dir);
+
+            while(file_read != NULL){
+                if(strcmp(file_read->d_name,".") == 0 || strcmp(file_read->d_name,"..")==0){
+                    file_read=readdir(dir);
+                    continue;
                 }
+                char *path= malloc(2 + strlen(dest) + strlen(file_read->d_name));
+                if(path == NULL){
+                    perror("malloc");
+                    closedir(dir);
+                    return;
+                }
+                sprintf(path,"%s/%s",dest,file_read->d_name);
+                int res=stat(path,&info);
+
+                if(res == 0 && S_ISDIR(info.st_mode)){
+                    nameExpression(file,flag,path,wildcard,frnt,bck);
+                    if(stop_search){
+                        free(path);
+                        closedir(dir);
+                        return;
+                    }
+                }
+
+                if(strcmp(flag,file_read->d_name) == 0){
+                
+                    if(nof >= 1001){
+                        printf("\n __::__ ERROR : SORRY SYSTEM CRASHED BUDDY ___::___\n --------------------------------------------------- \n ||||||||||||||||||||||||||||||||||||||||||||||||||||||||| \n ||||||||||||||||||||||||||||||||||||||||||||||||||||||||| \n ||||||||||||||||||||||||||||||||||||||||||||||||||||||||| \n ---------------------------------------------------\n\n\n");
+                        stop_search=true;
+                        closedir(dir);
+                        free(path);
+                        return;
+                    }
+                    
+                    else{
+                        file->file_name[file->count]=strdup(path);
+
+                        if(file->file_name[file->count] == NULL){
+                            stop_search=true;
+                            closedir(dir);
+                            free(path);
+                            return;
+                        }
+                        file->count++;
+                    }
+                }
+                free(path);
+                file_read=readdir(dir);
             }
-            file_read=readdir(dir);
+        }else{
+            return;
         }
 
     }
@@ -45,8 +91,34 @@ void nameExpression(char file_name[1001][256],char flag[50],char dest[20],int wi
                 file_read=readdir(dir);
                 continue;
             }
-            strcpy(file_name[nof++],file_read->d_name);
+            char *path= malloc(2 + strlen(dest) + strlen(file_read->d_name));
+            if(path == NULL){
+                perror("malloc");
+                closedir(dir);
+                return;
+            }
+            sprintf(path,"%s/%s",dest,file_read->d_name);
+            int res=stat(path,&info);
+                
+            if(res == 0 && S_ISDIR(info.st_mode)){
+                nameExpression(file_name,flag,path,wildcard,frnt,bck);
+                if(stop_search){
+                    free(path);
+                    closedir(dir);
+                    return;
+                }
+            }
+            if(nof >= 1001){
+                printf("\n __::__ ERROR : SORRY SYSTEM CRASHED BUDDY ___::___\n --------------------------------------------------- \n ||||||||||||||||||||||||||||||||||||||||||||||||||||||||| \n ||||||||||||||||||||||||||||||||||||||||||||||||||||||||| \n ||||||||||||||||||||||||||||||||||||||||||||||||||||||||| \n ---------------------------------------------------\n\n\n");
+                stop_search=true;
+                closedir(dir);
+                free(path);
+                return;
+            }else{
+            strcpy(file_name[nof++],path);
+            free(path);
             file_read=readdir(dir);
+            }
         }
 
     }
@@ -72,23 +144,47 @@ void nameExpression(char file_name[1001][256],char flag[50],char dest[20],int wi
                     file_read=readdir(dir);
                     continue;
                 }
+
+                char *path= malloc(2 + strlen(dest) + strlen(file_read->d_name));
+                if(path == NULL){
+                    perror("malloc");
+                    closedir(dir);
+                    return;
+                }
+                sprintf(path,"%s/%s",dest,file_read->d_name);
+                int res=stat(path,&info);
+                    
+                if(res == 0 && S_ISDIR(info.st_mode)){
+                    nameExpression(file_name,flag,path,wildcard,frnt,bck);
+                    if(stop_search){
+                        free(path);
+                        closedir(dir);
+                        return;
+                    }
+                }
+                
                 //check the size of the filename with reqstr
                 if(strlen(reqstr) > strlen(file_read->d_name)){
                     file_read=readdir(dir);
+                    free(path);
                     continue;
                 }
  
 
                 if(strlen(file_read->d_name) >= len_reqstr && strncmp(file_read->d_name + strlen(file_read->d_name) - len_reqstr,reqstr,len_reqstr) == 0){
                     
-                    if(nof >= 1001){
-                        printf("File limit exceeds:");
-                    }else{
-                        strcpy(file_name[nof],file_read->d_name);
-                        nof++;
+                if(nof >= 1001){
+                    printf("\n __::__ ERROR : SORRY SYSTEM CRASHED BUDDY ___::___\n --------------------------------------------------- \n ||||||||||||||||||||||||||||||||||||||||||||||||||||||||| \n ||||||||||||||||||||||||||||||||||||||||||||||||||||||||| \n ||||||||||||||||||||||||||||||||||||||||||||||||||||||||| \n ---------------------------------------------------\n\n\n");
+                    stop_search=true;
+                    closedir(dir);
+                    free(path);
+                    return;
+                }else{
+                    strcpy(file_name[nof],file_read->d_name);
+                    nof++;
                     }
                 }
-
+                free(path);
                 file_read=readdir(dir);
             }
 
@@ -110,22 +206,45 @@ void nameExpression(char file_name[1001][256],char flag[50],char dest[20],int wi
                     file_read=readdir(dir);
                     continue;
                 }
+                char *path= malloc(2 + strlen(dest) + strlen(file_read->d_name));
+                if(path == NULL){
+                    perror("malloc");
+                    closedir(dir);
+                    return;
+                }
+                sprintf(path,"%s/%s",dest,file_read->d_name);
+                int res=stat(path,&info);
+                    
+                if(res == 0 && S_ISDIR(info.st_mode)){
+                    nameExpression(file_name,flag,path,wildcard,frnt,bck);
+                    if(stop_search){
+                        free(path);
+                        closedir(dir);
+                        return;
+                    }
+                }
+                
 
                 if(strlen(reqstr) > strlen(file_read->d_name)){
                     file_read=readdir(dir);
+                    free(path);
                     continue;
                 }
 
                 if(strncmp(file_read->d_name,reqstr,len_reqstr) == 0){
                     
-                    if(nof  < 1001){
+                    if(nof >= 1001){
+                        printf("\n __::__ ERROR : SORRY SYSTEM CRASHED BUDDY ___::___\n --------------------------------------------------- \n ||||||||||||||||||||||||||||||||||||||||||||||||||||||||| \n ||||||||||||||||||||||||||||||||||||||||||||||||||||||||| \n ||||||||||||||||||||||||||||||||||||||||||||||||||||||||| \n ---------------------------------------------------\n\n\n");
+                        stop_search=true;
+                        closedir(dir);
+                        free(path);
+                        return;
+                    }else{
                         strcpy(file_name[nof],file_read->d_name);
                         nof++;
-                    }else{
-                        printf("File limit exceeds");
                     }
                 }
-
+                free(path);
                 file_read=readdir(dir);
             }
         }else if(frnt && bck){
@@ -145,8 +264,28 @@ void nameExpression(char file_name[1001][256],char flag[50],char dest[20],int wi
                     file_read=readdir(dir);
                     continue;
                 }
+
+                char *path= malloc(2 + strlen(dest) + strlen(file_read->d_name));
+                if(path == NULL){
+                    perror("malloc");
+                    closedir(dir);
+                    return;
+                }
+                sprintf(path,"%s/%s",dest,file_read->d_name);
+                int res=stat(path,&info);
+                    
+                if(res == 0 && S_ISDIR(info.st_mode)){
+                    nameExpression(file_name,flag,path,wildcard,frnt,bck);
+                    if(stop_search){
+                        free(path);
+                        closedir(dir);
+                        return;
+                    }
+                }
+                free(path);
                 if(len_reqstr > strlen(file_read->d_name)){
                     file_read=readdir(dir);
+                    free(path);
                     continue;
                 }
 
@@ -156,7 +295,12 @@ void nameExpression(char file_name[1001][256],char flag[50],char dest[20],int wi
                             strcpy(file_name[nof],file_read->d_name);
                             nof++;
                         }else{
-                            printf("File Limit exceeds");
+                            
+                            printf("\n __::__ ERROR : SORRY SYSTEM CRASHED BUDDY ___::___\n --------------------------------------------------- \n ||||||||||||||||||||||||||||||||||||||||||||||||||||||||| \n ||||||||||||||||||||||||||||||||||||||||||||||||||||||||| \n ||||||||||||||||||||||||||||||||||||||||||||||||||||||||| \n ---------------------------------------------------\n\n\n");
+                            stop_search=true;
+                            closedir(dir);
+                            free(path);
+                            return;
                         }
                         break;
                     }
